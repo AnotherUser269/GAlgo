@@ -8,12 +8,19 @@ import java.util.*;
 /** Example 3: Demonstrates injecting a custom domain-specific mutation operator. */
 public class Example3_CustomOperator {
     public static class GaussianShiftMutation implements MutationStrategy<Double> {
+        private static final double GENE_MIN = -5.0;
+        private static final double GENE_MAX = 5.0;
         private final double stdDev;
+
         public GaussianShiftMutation(double stdDev) { this.stdDev = stdDev; }
+
         public void mutate(Individual<Double> ind, double rate) {
             Random rand = new Random();
             for (int i = 0; i < ind.getGenome().size(); i++) {
-                if (rand.nextDouble() < rate) ind.getGenome().set(i, ind.getGenome().get(i) + rand.nextGaussian() * stdDev);
+                if (rand.nextDouble() < rate) {
+                    double shifted = ind.getGenome().get(i) + rand.nextGaussian() * stdDev;
+                    ind.getGenome().set(i, Math.max(GENE_MIN, Math.min(GENE_MAX, shifted)));
+                }
             }
         }
     }
